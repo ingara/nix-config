@@ -111,6 +111,12 @@ let
     zle -N _zsh_sudo_toggle
     bindkey '^[^[' _zsh_sudo_toggle
 
+    # Shift+Enter inserts a newline; the terminal sends it in kitty-protocol
+    # form (ghostty.nix).
+    function _zsh_insert_newline() { LBUFFER+=$'\n' }
+    zle -N _zsh_insert_newline
+    bindkey '^[[13;2u' _zsh_insert_newline
+
     # Home, End, Delete and Ctrl+arrows in normal and application cursor mode;
     # zsh binds none of them by default.
     () {

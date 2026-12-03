@@ -85,6 +85,12 @@ in
         "ctrl+8=csi:56;5u"
         "ctrl+9=csi:57;5u"
 
+        # Shift+Enter as its kitty-protocol sequence even when the app has not
+        # requested the protocol, so zsh can bind it to a newline. Apps that
+        # request it (fish, coding agents) receive the same bytes as before;
+        # apps that neither request nor bind it print `[13;2u`.
+        "shift+enter=csi:13;2u"
+
         # Word deletion as literal bytes, like Ghostty's default alt+arrow
         # word motion (esc:b/esc:f): those pass through Herdr into every pane
         # app, while the encoded Option+Backspace does not arrive reliably.
