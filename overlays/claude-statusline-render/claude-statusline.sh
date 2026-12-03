@@ -4,19 +4,19 @@
 # Reads the statusLine JSON payload on stdin and prints two lines sized to the
 # pane:
 #
-#   repo [⧉ worktree] [on branch] <status>                 Model · effort   #123 ●   +128 −34
+#   repo [⧉ worktree] [on branch] <status>         Model · effort   ⧖ 34m   #123 ●   +128 −34
 #   ctx ━━━━━━──────  47% │ 5h ━━━┃━────  32% ⇥14:22 │ 7d ━━──┃────  18% ⇥Tue 09h
 #
 # Line 1 is identity on the left and session facts right-aligned: model and
-# effort (and agent, if any), the branch's pull request with its review state,
-# and lines changed. Line 2 is the meters in equal columns whose bars stretch
-# with the pane.
+# effort (and agent, if any), total model time, the branch's pull request with
+# its review state, and lines changed. Line 2 is the meters in equal columns
+# whose bars stretch with the pane.
 #
 # Claude Code passes the pane width in COLUMNS, and a line must stay four
 # columns narrower than that. When it does not fit, session facts drop from the
-# right (lines, pull request, then model), then bars shrink, then reset times
-# go, then meters fall back to bare numbers. Identity is cut, with an ellipsis,
-# only when it alone is too wide.
+# right (lines, pull request, model time, then model), then bars shrink, then
+# reset times go, then meters fall back to bare numbers. Identity is cut, with
+# an ellipsis, only when it alone is too wide.
 #
 # Everything comes from the payload, plus one `git status` for branch and
 # working-tree state.
@@ -183,11 +183,12 @@ prog='
       ((.pr.number)?                             | int(0; 1e9) // ""),
       ((.pr.review_state)?                // ""),
       ((.cost.total_lines_added)?                | int(0; 1e9) // ""),
-      ((.cost.total_lines_removed)?              | int(0; 1e9) // "")
+      ((.cost.total_lines_removed)?              | int(0; 1e9) // ""),
+      ((.cost.total_api_duration_ms)?             | int(0; 1e12) // "")
     ] | map(tostring | gsub("[\n\r]"; " ") | split($us) | join(" ")) | join($us)'
 
 IFS=$us read -r repo worktree cwd model effort agent ctx five five_at seven seven_at \
-  pr_num pr_state added removed <<<"$(printf '%s' "$blob" | jq -R -s -r --arg us "$us" "$prog")"
+  pr_num pr_state added removed api_ms <<<"$(printf '%s' "$blob" | jq -R -s -r --arg us "$us" "$prog")"
 
 [ -n "$cwd" ] || cwd=$PWD
 
@@ -326,6 +327,21 @@ if [ -n "$model" ]; then
     w=$((w + 5 + c))
   fi
   fact "$t" "$w"
+fi
+if [ "${api_ms:-0}" -gt 0 ]; then
+  seconds=$((api_ms / 1000))
+  if [ "$seconds" -ge 3600 ]; then
+    t="$((seconds / 3600))h"
+    minutes=$((seconds / 60 % 60))
+    [ "$minutes" -eq 0 ] || t+="${minutes}m"
+  elif [ "$seconds" -ge 60 ]; then
+    t="$((seconds / 60))m"
+  elif [ "$seconds" -gt 0 ]; then
+    t="${seconds}s"
+  else
+    t='<1s'
+  fi
+  fact "${DIM}⧖${R} ${MAG}${t}${R}" $((2 + ${#t}))
 fi
 if [ -n "$pr_num" ]; then
   case $pr_state in

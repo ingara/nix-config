@@ -40,6 +40,7 @@ in
   imports = [
     ./theme.nix
     ./fish-portable.nix
+    ./zsh-portable.nix
     ./starship.nix
     ./cli-tools/bat.nix
     ./cli-tools/fzf.nix
@@ -52,6 +53,7 @@ in
 
     programs = {
       fish.package = capabilities.packages.fish;
+      zsh.package = capabilities.packages.zsh;
       starship.package = capabilities.packages.starship;
       bat.package = capabilities.packages.bat;
       fzf.package = capabilities.packages.fzf;
@@ -135,6 +137,10 @@ in
         zoxide = {
           package = capabilities.packages.zoxide;
           commands = [ "zoxide" ];
+        };
+        zsh = {
+          package = capabilities.packages.zsh;
+          commands = [ "zsh" ];
         };
       };
       surfaces.cliUx = {

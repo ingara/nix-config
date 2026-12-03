@@ -1,5 +1,5 @@
 # REMOVE WHEN llm-agents packages stable OpenCode >= 2.3.2 as `opencode` with these platform fixes.
-# Upstream: https://github.com/numtide/llm-agents.nix/blob/0538a7598ce7eb1f80619bb93f613ed664d33510/packages/opencode2/package.nix
+# Upstream: https://github.com/numtide/llm-agents.nix/blob/e9bd83900ed60d13f70c85a69de5d7e39d2fe2bd/packages/opencode2/package.nix
 # Verify: `just eval <host>`, `just build`, then the selected package's `opencode --version`.
 {
   stdenv,

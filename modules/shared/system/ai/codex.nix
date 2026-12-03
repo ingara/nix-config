@@ -9,13 +9,14 @@
 #
 # requirements.toml is the opposite kind of file: a system policy layer Codex
 # only ever reads, at /etc/codex/requirements.toml (the loader path is
-# cfg(unix), so darwin and nixos share it). The ceiling below forbids both
-# `danger-full-access`, which drops the Landlock+seccomp jail, and
-# `approval_policy = never`. Codex 0.149 rejects `untrusted` as an explicit
-# user setting but still derives it internally for untrusted projects, so the
-# requirements layer must allow that stricter mode alongside `on-request`.
-# The ceiling holds even against a prompt-injected or fat-fingered
-# --dangerously-bypass-approvals-and-sandbox.
+# cfg(unix), so darwin and nixos share it), for every user alike. By default
+# the ceiling below forbids both `danger-full-access`, which drops the
+# Landlock+seccomp jail, and `approval_policy = never`. Codex 0.149 rejects
+# `untrusted` as an explicit user setting but still derives it internally for
+# untrusted projects, so the requirements layer must allow that stricter mode
+# alongside `on-request`. The ceiling holds even against a prompt-injected or
+# fat-fingered --dangerously-bypass-approvals-and-sandbox — unless the host sets
+# myOptions.codex.allowFullAccess, which lifts it for every user.
 #
 # Cachix: codex-cli-nix isn't on cache.nixos.org, so without its substituter
 # every version bump re-derives upstream's own derivation. It doesn't cover the
@@ -173,41 +174,24 @@ let
     lib.recursiveUpdate baseSystemConfig config.myOptions.codex.extraSystemConfig
   );
 
-  requirementsToml = (pkgs.formats.toml { }).generate "codex-requirements.toml" {
-    allowed_sandbox_modes = [
-      "read-only"
-      "workspace-write"
-    ];
-    allowed_approval_policies = [
-      "untrusted"
-      "on-request"
-    ];
-
-    # OS-level (Seatbelt/Landlock) read denial, re-applied across profile swaps
-    # so a session can't shed it. `~` expands to the invoking user's home at
-    # parse time. A path with no glob metacharacter denies it and its whole
-    # subtree; globs MUST be anchored with `~/` or `/` (a bare `**/.env` silently
-    # anchors to /etc/codex and protects nothing).
-    #
-    # Deliberately narrow: deny_read is enforced against every process in the
-    # sandbox, including the CLIs Codex runs, so it lists only paths no
-    # legitimate tool needs. NOT here, and why:
-    #   ~/.aws, ~/.config/gcloud — the aws/gcloud CLIs read their own config and
-    #     SSO/token cache from these; denying breaks agent cloud work. Scoping
-    #     that belongs with the Identity Center agent profiles, not a blunt deny.
-    #   ~/.ssh — keys live in the 1Password agent, not on disk here; denying only
-    #     risks breaking git-over-SSH (config, known_hosts).
-    #   **/.env, **/*.pem — would break dev servers loading .env and Python's
-    #     certifi CA bundle (cacert.pem).
-    # The sops age keys and GPG are the safe, high-value entries: nothing an
-    # agent legitimately runs reads them, and denying the age key is an
-    # OS-level hard stop on `sops -d` — stronger than a shell-command deny.
-    permissions.filesystem.deny_read = [
-      "~/.config/sops"
-      "~/Library/Application Support/sops"
-      "~/.gnupg"
-    ];
-  };
+  requirementsToml = (pkgs.formats.toml { }).generate "codex-requirements.toml" (
+    {
+      allowed_sandbox_modes = [
+        "read-only"
+        "workspace-write"
+      ]
+      ++ lib.optional config.myOptions.codex.allowFullAccess "danger-full-access";
+      allowed_approval_policies = [
+        "untrusted"
+        "on-request"
+      ]
+      ++ lib.optional config.myOptions.codex.allowFullAccess "never";
+    }
+    # Codex rejects full access while the requirements carry any deny_read.
+    // lib.optionalAttrs (!config.myOptions.codex.allowFullAccess) {
+      permissions.filesystem.deny_read = config.myOptions.codex.protectedReadPaths;
+    }
+  );
 in
 {
   environment.systemPackages = [ codex ];

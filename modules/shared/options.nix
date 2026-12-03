@@ -107,7 +107,7 @@ in
         type = lib.types.attrsOf lib.types.str;
         default = { };
         internal = true;
-        description = "Portable Fish aliases included in developer-environment parity checks.";
+        description = "Portable shell aliases included in developer-environment parity checks.";
       };
       surfaces = lib.mkOption {
         type = lib.types.attrsOf developerEnvironmentSurfaceType;
@@ -301,6 +301,48 @@ in
         only the current worktree's common Git directory as an extra workspace
         root; the main checkout remains outside the sandbox's write roots
       '';
+
+      allowFullAccess = lib.mkEnableOption ''
+        `danger-full-access` and `approval_policy = never` in the
+        /etc/codex/requirements.toml ceiling, for every user on the host.
+        Codex refuses full access while the requirements carry any
+        `deny_read`, so `protectedReadPaths` leaves the ceiling. This module
+        does not enforce them elsewhere: the host must, for example as `deny`
+        entries in the default permission profile, which a session can leave
+      '';
+
+      protectedReadPaths = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        # OS-level (Seatbelt/Landlock) read denial. As requirements deny_read it
+        # is re-applied across profile swaps so a session can't shed it. `~`
+        # expands to the invoking user's home at parse time. A path with no glob
+        # metacharacter denies it and its whole subtree; globs MUST be anchored
+        # with `~/` or `/` (a bare `**/.env` silently anchors to /etc/codex and
+        # protects nothing).
+        #
+        # Deliberately narrow: the denial is enforced against every process in the
+        # sandbox, including the CLIs Codex runs, so it lists only paths no
+        # legitimate tool needs. NOT here, and why:
+        #   ~/.aws, ~/.config/gcloud — the aws/gcloud CLIs read their own config and
+        #     SSO/token cache from these; denying breaks agent cloud work. Scoping
+        #     that belongs with the Identity Center agent profiles, not a blunt deny.
+        #   ~/.ssh — keys live in the 1Password agent, not on disk here; denying only
+        #     risks breaking git-over-SSH (config, known_hosts).
+        #   **/.env, **/*.pem — would break dev servers loading .env and Python's
+        #     certifi CA bundle (cacert.pem).
+        # The sops age keys and GPG are the safe, high-value entries: nothing an
+        # agent legitimately runs reads them, and denying the age key is an
+        # OS-level hard stop on `sops -d` — stronger than a shell-command deny.
+        default = [
+          "~/.config/sops"
+          "~/Library/Application Support/sops"
+          "~/.gnupg"
+        ];
+        description = ''
+          Paths Codex's sandbox denies reading. Enforced as the requirements
+          `deny_read` unless `allowFullAccess` is set.
+        '';
+      };
 
       extraSystemConfig = lib.mkOption {
         type = lib.types.attrs;

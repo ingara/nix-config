@@ -11,6 +11,7 @@ let
     git = pkgs.gitFull;
     inherit (pkgs) starship;
     inherit (pkgs) zoxide;
+    inherit (pkgs) zsh;
   };
 in
 {

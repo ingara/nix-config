@@ -5,12 +5,20 @@
   ...
 }:
 
+let
+  # The kubectl alias runs kubecolor, which forwards kubectl's own __complete
+  # protocol. Carapace claims `kubectl`, so the module's `compdef
+  # kubecolor=kubectl` would copy a completer that does not know kubecolor;
+  # bind kubectl's native completion after carapace loads (1000) instead.
+  zshCompletion = "compdef _kubectl kubecolor";
+in
 {
   programs.kubecolor = {
     enable = true;
     enableAlias = true;
     enableZshIntegration = false;
   };
+  programs.zsh.initContent = lib.mkOrder 1050 zshCompletion;
   stylix.targets.kubecolor.enable = true;
 
   home.packages = [ pkgs.kubectl ];
@@ -35,6 +43,7 @@
         settings
         ;
       stylixTarget = config.stylix.targets.kubecolor.enable;
+      inherit zshCompletion;
     };
   };
 }

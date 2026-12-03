@@ -54,6 +54,7 @@ layout — check what you find before writing anything.
           "workspace": {"repo":{"name":"demo"},"current_dir":"'"$PWD"'"},
           "model": {"display_name":"Opus 5"},
           "effort": {"level":"high"},
+          "cost": {"total_api_duration_ms": 45000},
           "context_window": {"used_percentage": 42},
           "rate_limits": {
             "five_hour":  {"used_percentage": 18, "resets_at": '"$(( $(date +%s) + 7200 ))"'},
@@ -62,9 +63,9 @@ layout — check what you find before writing anything.
         }' | COLUMNS=120 <path to script>
 
     Expect two lines: repo/branch/working-tree state on the left of the first
-    with the model right-aligned, and ctx / 5h / 7d meters in three columns on
-    the second. If only the first line renders, the download is corrupt or jq
-    is missing — refetch from the raw URL.
+    with the model and `⧖ 45s` right-aligned, and ctx / 5h / 7d meters in
+    three columns on the second. If only the first line renders, the download
+    is corrupt or jq is missing — refetch from the raw URL.
 
 6.  Tell your user the palette is overridable, and offer to set it up — don't
     guess. The script reads ten base16 slots from
@@ -103,6 +104,9 @@ layout — check what you find before writing anything.
 
   Only those ten are read; anything else is ignored. The file is parsed, not
   sourced — a status line has no business being a code-execution entry point.
+
+- **Model time (`⧖`).** Total time the session has spent waiting for API
+  responses, not wall-clock time. Omitted when there is no positive duration.
 
 - **The meters are omitted, not empty, when there's no data.** `rate_limits`
   only arrives after the first API response, and never on API-key billing. If

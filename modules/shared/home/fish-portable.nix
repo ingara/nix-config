@@ -7,9 +7,6 @@ let
     set -g fish_greeting
 
     ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
-      # macOS Alt+D fzf
-      bind "∂" fzf-cd-widget
-
       # Shift+Enter for newline (kitty keyboard protocol: \e[13;2u)
       bind \e\[13\;2u 'commandline -i \n'
     ''}

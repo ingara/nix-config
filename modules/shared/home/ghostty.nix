@@ -59,8 +59,8 @@ in
       cursor-style-blink = false;
 
       # macOS-style selection: drag selects but doesn't auto-copy; Cmd+C copies.
-      # The Cmd+C-with-no-selection fall-through into Meta+C is silenced fish-side
-      # (fish.nix fish_user_key_bindings).
+      # The Cmd+C-with-no-selection fall-through into Meta+C is silenced in the
+      # shells (fish-portable.nix, zsh-portable.nix).
       copy-on-select = false;
 
       quick-terminal-space-behavior = "move";

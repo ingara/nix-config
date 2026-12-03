@@ -73,6 +73,13 @@ in
 
   environment.shells = [ pkgs.fish ];
   programs.fish.enable = true;
+  # Home Manager's zsh runs compinit and starship owns the prompt, so the
+  # system zshrc's completion and prompt setup would only add startup time.
+  programs.zsh = {
+    enableGlobalCompInit = false;
+    enableBashCompletion = false;
+    promptInit = "";
+  };
   users.users.${user}.shell = pkgs.fish;
 
   environment.systemPackages = import ../../modules/shared/packages.nix { inherit pkgs; } ++ [
