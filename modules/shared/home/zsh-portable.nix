@@ -9,6 +9,19 @@
 let
   aliases = import ./cli-ux-aliases.nix { inherit pkgs; };
 
+  # Ctrl+R like fish's widget: one row per entry without the event number,
+  # and a highlighted preview that opens on multi-line commands. The
+  # snippets run under sh, independent of the login shell.
+  historyWidgetOptions = [
+    "--no-multi-line"
+    "--with-nth=2.."
+    "--with-shell='sh -c'"
+    "--preview='printf \"%s\\n\" {2..} | ${lib.getExe config.programs.bat.package} --color=always --style=plain --paging=never -l zsh'"
+    "--preview-window=right,50%,wrap,hidden"
+    "--bind='?:toggle-preview'"
+    "--bind='focus:bg-transform:test \"$(printf %s {} | wc -l)\" -gt 0 && echo show-preview || echo hide-preview'"
+  ];
+
   # Match bash where agents trip over zsh: an unmatched glob stays literal
   # instead of failing, and a word starting with `=` is not a command lookup.
   # .zshenv is the only file `ssh host 'cmd'` reads; scripts keep zsh's
@@ -78,6 +91,10 @@ let
     # On macOS, Cmd+C without a selection can arrive as Meta+C; leave it
     # unbound (fzf's cd widget, emacs capitalize-word).
     bindkey -r '^[c'
+
+    # Read by fzf's widget at call time; unexported so child shells keep
+    # their own Ctrl+R.
+    FZF_CTRL_R_OPTS=${lib.escapeShellArg (lib.concatStringsSep " " historyWidgetOptions)}
 
     # Esc Esc toggles a leading `sudo`, recalling the previous command on an
     # empty line.
