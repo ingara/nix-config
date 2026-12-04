@@ -1,11 +1,13 @@
 {
   config,
+  lib,
   pkgs,
   ...
 }:
 
 let
   user = config.myOptions.user.username;
+  loginShell = "/run/current-system/sw${config.users.users.${user}.shell.shellPath}";
 in
 {
   imports = [
@@ -71,7 +73,10 @@ in
   # on SMCR_EL1 on M3/M4 (issue #24, qemu HVF/SME; it crash-looped and
   # cooked this host once).
 
-  environment.shells = [ pkgs.fish ];
+  environment.shells = [
+    pkgs.zsh
+    pkgs.fish
+  ];
   programs.fish.enable = true;
   # Home Manager's zsh runs compinit and starship owns the prompt, so the
   # system zshrc's completion and prompt setup would only add startup time.
@@ -80,7 +85,7 @@ in
     enableBashCompletion = false;
     promptInit = "";
   };
-  users.users.${user}.shell = pkgs.fish;
+  users.users.${user}.shell = pkgs.zsh;
 
   environment.systemPackages = import ../../modules/shared/packages.nix { inherit pkgs; } ++ [
     # Keep nvim global because EDITOR and sudoedit run outside Home Manager.
@@ -203,9 +208,16 @@ in
   # because nix-darwin only invokes a fixed list of activation-script
   # keys (custom names like `checkFileVault` are silently ignored, unlike
   # NixOS).
+  #
+  # nix-darwin writes UserShell only for `users.knownUsers`, which must not
+  # include the admin user, so apply the configured login shell here.
   system.activationScripts.postActivation.text = ''
     if ! /usr/bin/fdesetup status 2>/dev/null | grep -q "FileVault is On"; then
       echo "WARNING: FileVault is not enabled" >&2
+    fi
+    if [ "$(/usr/bin/dscl . -read ${lib.escapeShellArg "/Users/${user}"} UserShell)" != ${lib.escapeShellArg "UserShell: ${loginShell}"} ]; then
+      echo "setting login shell of ${user} to ${loginShell}..." >&2
+      /usr/bin/dscl . -create ${lib.escapeShellArg "/Users/${user}"} UserShell ${lib.escapeShellArg loginShell}
     fi
   '';
 }

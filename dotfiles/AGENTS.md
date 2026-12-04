@@ -49,10 +49,10 @@ Single source of truth: `myOptions.theme.scheme` in
 
 ### Edit patterns
 
-| Pattern                          | Apps                                                                                                                                                                       | Workflow                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Per-file source links            | nvim, omniwm shell profile, skhd, wezterm/extra, git/extra                                                                                                                 | Live in mutable profiles; rebuild in store-backed profiles |
-| Nix-generated (rebuild required) | starship, tmux, fish, fzf, bat, ghostty (`programs.ghostty`), lazygit (`programs.lazygit`), wezterm.lua (HM extraConfig), KDE Plasma, GTK/Qt, `theme.lua`, OmniWM settings | Edit the Nix module; run `just switch`                     |
+| Pattern                          | Apps                                                                                                                                                                            | Workflow                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Per-file source links            | nvim, omniwm shell profile, skhd, wezterm/extra, git/extra                                                                                                                      | Live in mutable profiles; rebuild in store-backed profiles |
+| Nix-generated (rebuild required) | starship, tmux, zsh, fish, fzf, bat, ghostty (`programs.ghostty`), lazygit (`programs.lazygit`), wezterm.lua (HM extraConfig), KDE Plasma, GTK/Qt, `theme.lua`, OmniWM settings | Edit the Nix module; run `just switch`                     |
 
 ### Adding a new theme
 

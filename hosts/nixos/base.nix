@@ -27,6 +27,15 @@ in
   programs = {
     gnupg.agent.enable = true;
     fish.enable = true;
+    # Home Manager's zsh owns completion and the prompt (starship). The
+    # defaults would run a second compinit, set a prompt theme and export
+    # LS_COLORS, none of which darwin's system zshrc does.
+    zsh = {
+      enable = true;
+      enableGlobalCompInit = false;
+      promptInit = "";
+      enableLsColors = false;
+    };
   };
 
   users.users = {
@@ -35,7 +44,7 @@ in
       extraGroups = [
         "wheel" # Enable 'sudo' for the user.
       ];
-      shell = pkgs.fish;
+      shell = pkgs.zsh;
     };
   };
 
