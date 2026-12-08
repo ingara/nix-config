@@ -6,8 +6,10 @@
 # Session-wide: `enableSessionWide` exports MANGOHUD=1 so every Vulkan/OpenGL
 # app picks the overlay up without a per-game `mangohud %command%` launch
 # option. The base config starts HIDDEN (`no_display`) so it doesn't paint over
-# the desktop — toggle it on per-game with Shift_L+F12, and cycle detail with
-# the presets below (Shift_L+F10).
+# the desktop — toggle it on per-game with Ctrl+Shift+F12, and cycle detail
+# with the presets below (Ctrl+Shift+F10). MangoHud polls key state rather than
+# consuming keys, so the game sees these chords too; they use the left
+# modifiers and a combination games rarely bind.
 #
 # Three presets ship via presets.conf: 1 = minimal (the default toggle-on view),
 # 2 = balanced, 3 = telemetry (for hunting frametime stutter). F10 cycles 1→2→3
@@ -46,8 +48,15 @@ in
     settings = {
       # Hidden until toggled; flip these keys in-game.
       no_display = true;
-      toggle_hud = "Shift_L+F12";
-      toggle_preset = "Shift_L+F10";
+      toggle_hud = "Control_L+Shift_L+F12";
+      toggle_preset = "Control_L+Shift_L+F10";
+      # The other stock hotkeys are Shift+F-keys, which games also bind. The
+      # log-upload keys stay default: uploads are off (permit_upload = 0).
+      toggle_fps_limit = "Control_L+Shift_L+F1";
+      toggle_logging = "Control_L+Shift_L+F2";
+      reload_cfg = "Control_L+Shift_L+F4";
+      reset_fps_metrics = "Control_L+Shift_L+F9";
+      toggle_hud_position = "Control_L+Shift_L+F11";
       # Cycle only the visible presets. MangoHud's stock cycle is -1,0,1,2,3,4,
       # which includes -1 (base config — hidden here via no_display) and 0
       # (no_display), so F10 otherwise lands on "off" every few presses. On/off
@@ -93,7 +102,7 @@ in
     };
   };
 
-  # Live-cycleable presets (Shift_L+F10). These hold the display ELEMENTS, in
+  # Live-cycleable presets (Ctrl+Shift+F10). These hold the display ELEMENTS, in
   # render order (fps first → on top). Global/style (position, font, theme,
   # legacy_layout, gpu_list) lives in MangoHud.conf above. Elements must NOT be
   # duplicated in the base config — it's parsed twice, so they'd render twice.

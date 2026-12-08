@@ -365,9 +365,9 @@ lib.mkIf (lib.elem "hyprland" wm.enabled) {
         (bind "ALT + Space" "exec_cmd(menu)")
         # Wayland blocks global key grabs, so drive 1Password Quick Access through its CLI.
         (exec "ALT + SHIFT + Space" "1password --quick-access")
-        (bind "ALT + Q" "window.close()")
+        (bind "SUPER + Q" "window.close()")
         # SIGKILL the focused PID when an app cannot handle a graceful close.
-        (bind "ALT + SHIFT + Q" "window.kill()")
+        (bind "SUPER + SHIFT + Q" "window.kill()")
         (bind "ALT + SHIFT + E" "exit()")
         (bind "ALT + SHIFT + F" "window.fullscreen()")
         (bind "ALT + G" "window.float({ action = 'toggle' })")

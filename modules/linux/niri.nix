@@ -131,7 +131,7 @@ let
         // Wayland blocks apps from grabbing global keys, so 1Password's own
         // shortcut is dead — drive it via CLI (same as the Hyprland bind).
         Alt+Shift+Space { spawn-sh "1password --quick-access"; }
-        Alt+Q repeat=false { close-window; }
+        Super+Q repeat=false { close-window; }
         // quit shows a confirmation dialog — a deliberate divergence from
         // Hyprland's instant exit.
         Alt+Shift+E { quit; }
