@@ -8,6 +8,13 @@ local BADGE_TEXT = "#FFFFFFFF"
 
 return require("../lib/skin")({
     capsules = true,
+    -- Default's glass palette panel, kept in step with default/lib/look.luau.
+    commandPalettePanel = function(_, props)
+        props.radius = 28
+        props.material = "glass"
+        props.center = false
+        return ui.column(props)
+    end,
     notificationBadge = function(item, mode, m)
         local dx = math.max(0, m.margin - 4)
         local dy = m.margin - math.max(2, m.icon * 0.12)

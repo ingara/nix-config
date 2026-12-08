@@ -21,7 +21,6 @@ in
         # This sharedModule only exists on darwin (skhd is macOS-only), so the
         # isDarwin guard the central dotfiles.nix used is implicit here.
         anyWM = wm.enabled != [ ];
-        omniwm = lib.elem "omniwm" wm.enabled;
         src = relPath: dots.mkSource { inherit config relPath; };
       in
       {
@@ -31,23 +30,14 @@ in
           /bin/launchctl kickstart -k "gui/$(id -u)/com.jackielii.skhd" || true
         '';
 
-        xdg.configFile =
-          lib.optionalAttrs anyWM {
-            "skhd/common.skhd".source = src "skhd/common.skhd";
-            "skhd/builtin-keyboard.skhd".source = src "skhd/builtin-keyboard.skhd";
-            "skhd/skhdrc".text =
-              lib.concatStringsSep "\n" (
-                [
-                  ''.load "builtin-keyboard.skhd"''
-                  ''.load "common.skhd"''
-                ]
-                ++ lib.optional omniwm ''.load "omniwm.skhd"''
-              )
-              + "\n";
-          }
-          // lib.optionalAttrs omniwm {
-            "skhd/omniwm.skhd".source = src "skhd/omniwm.skhd";
-          };
+        xdg.configFile = lib.optionalAttrs anyWM {
+          "skhd/common.skhd".source = src "skhd/common.skhd";
+          "skhd/builtin-keyboard.skhd".source = src "skhd/builtin-keyboard.skhd";
+          "skhd/skhdrc".text = ''
+            .load "builtin-keyboard.skhd"
+            .load "common.skhd"
+          '';
+        };
       }
     )
   ];

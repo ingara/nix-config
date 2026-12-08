@@ -71,16 +71,16 @@
     "brew-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1794818630,
-        "narHash": "sha256-HqUnj8l59++Elxjg6AcIesXrKEjesZ2c6CVszVZ+K38=",
+        "lastModified": 1796238106,
+        "narHash": "sha256-/LbBJzW/AHA5b12oEXrWjcI4poKsE+eaKmRjRtcSHFY=",
         "owner": "Homebrew",
         "repo": "brew",
-        "rev": "c3286d37c37f71b186a7e6647092bf2b56d1d690",
+        "rev": "b8443ca5951c6e793802490f83ebfab3c45aa338",
         "type": "github"
       },
       "original": {
         "owner": "Homebrew",
-        "ref": "7.0.14",
+        "ref": "7.0.19",
         "repo": "brew",
         "type": "github"
       }
@@ -368,30 +368,14 @@
         "type": "github"
       }
     },
-    "homebrew-bundle": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1745335228,
-        "narHash": "sha256-TIKR2UgtyUmHLNZp255/vLs+1I10hXe+sciMEbAGFwE=",
-        "owner": "homebrew",
-        "repo": "homebrew-bundle",
-        "rev": "a3265c84b232e13048ecbf6fc18a2eedfadbeb08",
-        "type": "github"
-      },
-      "original": {
-        "owner": "homebrew",
-        "repo": "homebrew-bundle",
-        "type": "github"
-      }
-    },
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1794913196,
-        "narHash": "sha256-fvxTi+EXOVylnyVfjPSzkVl7imdk2gwAwM4bHRdrfW8=",
+        "lastModified": 1796633395,
+        "narHash": "sha256-K+uPY92IY85e4R/lQVsjjzlNMtOcuuPI3VVH+yAa1lo=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "81cadccc48c692e6f29cf8329a724c57f17f8d9b",
+        "rev": "defdbba27909f587aeaee5839a8955e367d9295b",
         "type": "github"
       },
       "original": {
@@ -575,7 +559,6 @@
         "easy-hosts": "easy-hosts",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
-        "homebrew-bundle": "homebrew-bundle",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "homebrew-graphite": "homebrew-graphite",

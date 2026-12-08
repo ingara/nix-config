@@ -1,9 +1,10 @@
-# OmniWM v0.8.0 (settings schema 5). The Homebrew cask owns the app;
-# Home Manager owns its complete, store-backed settings.toml, the Stylix
-# OmniShell palette (shell/themes/stylix.toml) and the `nix` OmniShell profile
-# (dotfiles omniwm/shell/nix, inheriting from the app-managed default/). The
-# top-level shell/shell.toml stays app-owned: Settings writes it, and it selects
-# the profile.
+# OmniWM v0.9.0 (Luau settings). The Homebrew cask owns the app; Home Manager
+# owns its complete, store-backed settings.luau, the Stylix OmniShell palette
+# (shell/themes/stylix.luau), init.luau (dotfiles omniwm/init.luau) and the
+# `nix` OmniShell profile (dotfiles omniwm/shell/nix, inheriting from the
+# app-managed default/). The top-level
+# shell/shell.luau stays app-owned: Settings writes it, and it selects the
+# profile.
 {
   config,
   lib,
@@ -25,7 +26,7 @@ let
   };
 
   # OmniShell palette roles (dark appearance only; OmniWM keeps its native light
-  # palette for a missing [light] table and derives the container roles).
+  # palette for a missing `light` table and derives the container roles).
   # `badge` stays native system red: badge text is white and does not read on
   # the pastel reds of base16 schemes.
   hex = colors.withHashtag;
@@ -61,9 +62,9 @@ let
     gray = hex.base04;
   };
 
-  # Schema 5 leaves any action absent from `hotkeys` unassigned, so only bound
+  # OmniWM leaves any action absent from `hotkeys` unassigned, so only bound
   # actions are listed; native defaults outside this scheme stay off. Each
-  # action takes one binding, so the a/d aliases live in omniwm.skhd.
+  # action takes one binding, so the a/d aliases live in init.luau.
   bindings = {
     "switchWorkspace.next" = "Control+Option+J";
     "switchWorkspace.previous" = "Control+Option+K";
@@ -122,7 +123,6 @@ let
   ];
 
   settings = {
-    schemaVersion = 5;
     general = {
       hotkeysEnabled = true;
       systemHyperTrigger = "None";
@@ -132,6 +132,7 @@ let
       updateChecksEnabled = false; # Updates come from the pinned Homebrew cask.
       ipcEnabled = true;
       animationsEnabled = true;
+      restoreReopenedAppWindows = true;
     };
     focus = {
       followsMouse = false;
@@ -243,8 +244,6 @@ let
       scrollEnabled = true;
       scrollSensitivity = 5.0;
       scrollModifierKey = "optionShift";
-      mouseMoveModifierKey = "option";
-      mouseResizeModifierKey = "option";
       fingerCount = 3;
       invertDirection = true;
       trackpadScrollStyle = "snap";
@@ -281,7 +280,6 @@ let
       backgroundBlurRadius = 20;
     };
     scratchpads.labels = { };
-    appearance.mode = "dark";
     hotkeys = lib.mapAttrsToList (id: binding: { inherit id binding; }) allBindings;
     workspaces = lib.imap0 (i: id: {
       inherit id;
@@ -371,6 +369,15 @@ let
       }
     ];
   };
+
+  toLua = lib.generators.toLua { };
+  # OmniWM's documented settings form; the annotation gives editors completion
+  # from the app's bundled omniwm-config.d.luau.
+  settingsLuau = pkgs.writeText "omniwm-settings.luau" ''
+    --!strict
+    local settings: OmniWMSettings = ${toLua settings}
+    return settings
+  '';
 in
 {
   assertions = lib.optionals (lib.elem "omniwm" cfg.enabled) [
@@ -382,12 +389,12 @@ in
   ];
   xdg.configFile = lib.mkIf (lib.elem "omniwm" cfg.enabled) (
     {
-      "omniwm/settings.toml".source = (pkgs.formats.toml { }).generate "omniwm-settings.toml" settings;
-      "omniwm/shell/themes/stylix.toml".source =
-        (pkgs.formats.toml { }).generate "omnishell-stylix.toml"
-          {
-            dark = shellPalette;
-          };
+      "omniwm/settings.luau".source = settingsLuau;
+      "omniwm/init.luau".source = dots.mkSource {
+        inherit config;
+        relPath = "omniwm/init.luau";
+      };
+      "omniwm/shell/themes/stylix.luau".text = "return ${toLua { dark = shellPalette; }}\n";
     }
     // dots.mkDirSymlink {
       inherit config;

@@ -1,7 +1,0 @@
-# OmniWM skhd layer: the a/d aliases for focus/move left/right. OmniWM's
-# native hotkeys allow one binding per action, and h/l take those.
-# Absolute CLI path: skhd's launchd PATH does not include Homebrew or Nix.
-alt - a : /Applications/OmniWM.app/Contents/MacOS/omniwmctl command focus left
-alt - d : /Applications/OmniWM.app/Contents/MacOS/omniwmctl command focus right
-shift + alt - a : /Applications/OmniWM.app/Contents/MacOS/omniwmctl command move left
-shift + alt - d : /Applications/OmniWM.app/Contents/MacOS/omniwmctl command move right
