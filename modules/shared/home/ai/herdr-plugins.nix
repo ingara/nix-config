@@ -17,7 +17,7 @@
 # What that net does NOT catch is an anchor that gains a *second* occurrence:
 # --replace-fail only errors when a pattern matches nothing, and otherwise
 # substitutes every match silently. That is harmless where replacing all of them
-# is the intent (every `"bash"`/`"node"` in a manifest), and wrong where the
+# is the intent (every `"node"` in a manifest), and wrong where the
 # patch targets one specific site — so those assert their own uniqueness before
 # substituting rather than trusting it.
 {
@@ -33,19 +33,19 @@ let
   reviewrAssets = {
     aarch64-darwin = {
       target = "aarch64-apple-darwin";
-      hash = "sha256-gf1BcymDZ8D1LZaeE7LB7vj1Qx2CUFNJegVs7bjR8mE=";
+      hash = "sha256-jXWavrB1f6Ry40+RVEXB8jlWmJBnN3LrhlCnqWOmNzw=";
     };
     x86_64-darwin = {
       target = "x86_64-apple-darwin";
-      hash = "sha256-r2vbg4/yvVC3a8NnkxVPt/OzUMP4BFp5LVjkSX8blTA=";
+      hash = "sha256-Ku7HjGE5MVI3v7GzsrCP/riIdWLCn5SHO30Ef4UBvfg=";
     };
     aarch64-linux = {
       target = "aarch64-unknown-linux-musl";
-      hash = "sha256-8c3hLNYiSK03XQz2i44WCVAD+ul/I62jQZmmtl3aX/4=";
+      hash = "sha256-0fn1HewXNog7Fmwpc7i907itZNyiDPaB1vDHnIieSUQ=";
     };
     x86_64-linux = {
       target = "x86_64-unknown-linux-musl";
-      hash = "sha256-P1mWvp+9ie3LlN5MMlZIPkpsopxA+YHhUFVBWQtYKX8=";
+      hash = "sha256-a12Gizo95hMLl9x2f3pWJVeCxpJZ0yBPtWgoCQmRwtM=";
     };
   };
   reviewrAsset =
@@ -109,19 +109,16 @@ let
     };
   };
 
-  # The review pane runs `$HERDR_PLUGIN_ROOT/bin/herdr-reviewr` by absolute
-  # path, so the binary has to sit inside the plugin root alongside the manifest
-  # and the `herdr/` scripts — hence a plugin-root-shaped output rather than a
-  # plain `bin/` package.
+  # Reviewr's manifest runs bin/herdr-reviewr relative to the plugin root.
   herdr-reviewr = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "herdr-reviewr";
-    version = "0.36.2";
+    version = "0.52.2";
 
     src = pkgs.fetchFromGitHub {
       owner = "persiyanov";
       repo = "herdr-reviewr";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-bQiIj9HpkwCtoR5SoyDah0w/f15fUVtSqxMZ3zxLOy8=";
+      hash = "sha256-DcNNuP529AhERUhnM0qHNYZuqlCghmc+psiKrX4l+gw=";
     };
 
     binary = pkgs.fetchurl {
@@ -132,6 +129,7 @@ let
     nativeBuildInputs = [
       pkgs.gnutar
       pkgs.gzip
+      pkgs.makeWrapper
     ];
     dontConfigure = true;
     dontBuild = true;
@@ -145,24 +143,8 @@ let
       cp -r herdr "$out/herdr"
       cp herdr-plugin.toml "$out/herdr-plugin.toml"
 
-      # Same argv-not-a-shell rule as above: the manifest's actions invoke bash
-      # and the review pane invokes sh, so neither can rely on the server's
-      # PATH. bashNonInteractive because `pkgs.bash` is the interactive build and
-      # would drag readline and ncurses into a plugin that only runs scripts.
-      substituteInPlace "$out/herdr-plugin.toml" \
-        --replace-fail '"bash"' '"${lib.getExe pkgs.bashNonInteractive}"' \
-        --replace-fail '"sh"' '"${lib.getExe pkgs.bashNonInteractive}"'
-
-      # pane.sh hardcodes a PATH of /opt/homebrew, /usr/local, /usr and /bin
-      # to find jq and git. None of those carry either on NixOS, so prepend the
-      # store paths — otherwise every action dies at the first `jq`.
-      substituteInPlace "$out/herdr/pane.sh" \
-        --replace-fail 'export PATH="' 'export PATH="${
-          lib.makeBinPath [
-            pkgs.jq
-            pkgs.git
-          ]
-        }:'
+      # Reviewr spawns Git itself; the running server's PATH need not have it.
+      wrapProgram "$out/bin/herdr-reviewr" --prefix PATH : ${lib.makeBinPath [ pkgs.git ]}
 
       runHook postInstall
     '';
@@ -185,13 +167,13 @@ let
   # inside tmux adds a third layer it has no concept of.
   herdr-splits = pkgs.stdenvNoCC.mkDerivation (finalAttrs: {
     pname = "herdr-splits";
-    version = "0.5.3";
+    version = "0.5.4";
 
     src = pkgs.fetchFromGitHub {
       owner = "lmilojevicc";
       repo = "herdr-splits.nvim";
       tag = "v${finalAttrs.version}";
-      hash = "sha256-7rHAPSjd2n16FGOcqI/1KNHl1yCmMOVVwiJl/eEU9n8=";
+      hash = "sha256-6dbqUdNyHV+6BJLQduR7oFZzPrjL6wlw8EE7N6kDqOo=";
     };
 
     dontConfigure = true;
@@ -201,9 +183,6 @@ let
         runHook preInstall
         mkdir -p "$out"
         cp -r . "$out/"
-
-        substituteInPlace "$out/herdr-plugin.toml" \
-          --replace-fail '"bash"' '"${lib.getExe pkgs.bashNonInteractive}"'
 
         # Default to `stop` rather than `wrap`. Upstream wraps to the opposite
         # side at a herdr edge; we want the edge to hand off outward to tmux
