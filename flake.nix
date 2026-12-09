@@ -62,7 +62,7 @@
     # Keep upstream nixpkgs for Numtide cache hits.
     llm-agents.url = "github:numtide/llm-agents.nix/8b86ebd164d983bb3355bbe9f109e807a741d528";
     lavish-axi = {
-      url = "github:kunchenguid/lavish-axi/lavish-axi-v0.1.96";
+      url = "github:kunchenguid/lavish-axi/lavish-axi-v0.1.100";
       flake = false;
     };
     treefmt-nix = {
