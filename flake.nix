@@ -59,19 +59,8 @@
       url = "github:jackielii/homebrew-tap";
       flake = false;
     };
-    claude-code-nix = {
-      url = "github:sadjow/claude-code-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    codex-cli-nix = {
-      url = "github:sadjow/codex-cli-nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    # OpenCode v2's prebuilt recipe; Linux also builds its Rust ELF helper.
-    llm-agents = {
-      url = "github:numtide/llm-agents.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # Keep upstream nixpkgs for Numtide cache hits.
+    llm-agents.url = "github:numtide/llm-agents.nix/8b86ebd164d983bb3355bbe9f109e807a741d528";
     lavish-axi = {
       url = "github:kunchenguid/lavish-axi/lavish-axi-v0.1.96";
       flake = false;

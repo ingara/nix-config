@@ -155,8 +155,8 @@ in
     };
     claudePackage = lib.mkOption {
       type = lib.types.package;
-      default = inputs.claude-code-nix.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
-      defaultText = lib.literalExpression "inputs.claude-code-nix.packages.\${system}.claude-code";
+      default = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
+      defaultText = lib.literalExpression "inputs.llm-agents.packages.\${system}.claude-code";
       description = "Claude Code package whose `claude -p` writes the summaries.";
     };
     claudeConfigDir = lib.mkOption {

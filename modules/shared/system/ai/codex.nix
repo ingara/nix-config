@@ -17,11 +17,6 @@
 # alongside `on-request`. The ceiling holds even against a prompt-injected or
 # fat-fingered --dangerously-bypass-approvals-and-sandbox — unless the host sets
 # myOptions.codex.allowFullAccess, which lifts it for every user.
-#
-# Cachix: codex-cli-nix isn't on cache.nixos.org, so without its substituter
-# every version bump re-derives upstream's own derivation. It doesn't cover the
-# symlinkJoin below — symlinkJoin sets allowSubstitutes = false, so that one is
-# always built locally, cheaply.
 {
   config,
   inputs,
@@ -32,7 +27,7 @@
 
 let
   mcpAuth = import ../../_mcp-auth.nix { inherit lib; };
-  upstreamCodex = inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.codex;
+  upstreamCodex = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
   enabledMcpServers = lib.filterAttrs (_: server: server.enabled) config.myOptions.mcp.servers;
   mkBearerHeaderHelper =
     name: server:
@@ -67,10 +62,7 @@ let
       '';
     };
 
-  # Herdr names a pane's agent from the foreground process's argv[0], which
-  # codex-cli-nix's wrapper chain replaces with its own store path — so Codex
-  # panes register as no agent at all. HERDR_AGENT is Herdr's documented
-  # override for wrappers that mask the real process:
+  # Advertise Codex to Herdr even if a package wrapper obscures argv[0].
   # https://herdr.dev/docs/agents/#vms-and-sandbox-wrappers
   #
   # It must ride the package, not the session environment: Codex and everything
@@ -209,11 +201,4 @@ in
 
   environment.etc."codex/requirements.toml".source = requirementsToml;
   environment.etc."codex/config.toml".source = systemConfigToml;
-
-  nix.settings = {
-    extra-substituters = [ "https://codex-cli.cachix.org" ];
-    extra-trusted-public-keys = [
-      "codex-cli.cachix.org-1:1Br3H1hHoRYG22n//cGKJOk3cQXgYobUel6O8DgSing="
-    ];
-  };
 }

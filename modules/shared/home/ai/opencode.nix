@@ -6,6 +6,7 @@
 # Both profiles are best-effort hardening, not a sandbox.
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -427,7 +428,25 @@ let
 
   finalSettings =
     if hostClass == "server" then lib.recursiveUpdate baseSettings serverExtras else baseSettings;
-  opencodePackage = pkgs.opencode;
+  upstreamOpenCode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
+  opencodePackage =
+    if pkgs.stdenv.hostPlatform.isLinux then
+      pkgs.symlinkJoin {
+        inherit (upstreamOpenCode) name meta version;
+        paths = [ upstreamOpenCode ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        # OpenTUI loads the native clipboard libraries at runtime.
+        postBuild = ''
+          wrapProgram "$out/bin/opencode" --suffix LD_LIBRARY_PATH : ${
+            lib.makeLibraryPath [
+              pkgs.wayland
+              pkgs.libxcb
+            ]
+          }
+        '';
+      }
+    else
+      upstreamOpenCode;
   herdrDirectories = [
     "${config.home.homeDirectory}/.config/opencode"
   ];
