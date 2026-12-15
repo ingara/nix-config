@@ -8,7 +8,10 @@
 
 let
   dots = import ./lib/dotfiles.nix { inherit lib; };
-  ghExtensions = [ pkgs.gh-pr-review ];
+  ghExtensions = [
+    pkgs.gh-pr-review
+    pkgs.gh-stack
+  ];
   gitIgnores = [
     ".omc"
     ".DS_Store"
