@@ -1,4 +1,4 @@
-# OmniWM v0.9.0 (Luau settings). The Homebrew cask owns the app; Home Manager
+# OmniWM v0.9.5 (Luau settings). The Homebrew cask owns the app; Home Manager
 # owns its complete, store-backed settings.luau, the Stylix OmniShell palette
 # (shell/themes/stylix.luau), init.luau (dotfiles omniwm/init.luau) and the
 # `nix` OmniShell profile (dotfiles omniwm/shell/nix, inheriting from the
@@ -91,7 +91,7 @@ let
     "resizeContainerPrimarySpan.grow" = "Option+Equal";
     "resizeWindowSecondarySpan.shrink" = "Option+Shift+Minus";
     "resizeWindowSecondarySpan.grow" = "Option+Shift+Equal";
-    centerColumn = "Option+C";
+    "alignColumn.center" = "Option+C";
     toggleColumnTabbed = "Option+T";
     cycleSizeForward = "Option+W";
     balanceSizes = "Option+Shift+B";

@@ -38,7 +38,7 @@
     # `brew bundle` at activation. Pin the latest Homebrew release instead,
     # retagged whenever the taps are bumped.
     brew-src = {
-      url = "github:Homebrew/brew/7.0.19";
+      url = "github:Homebrew/brew/7.0.21";
       flake = false;
     };
 
